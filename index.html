@@ -1,0 +1,1079 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JET Studio — Student Preview</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #0b1020;
+      color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+    .card {
+      background-color: #131b2e;
+      border: 1px solid #22304d;
+      border-radius: 1rem;
+    }
+    .card-soft {
+      background-color: #0e1526;
+      border: 1px solid #1e2a45;
+      border-radius: 0.875rem;
+    }
+    .flip-card { perspective: 1000px; }
+    .flip-inner {
+      position: relative;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+    .flip-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .flip-back { transform: rotateY(180deg); }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .toast-in { animation: toastIn 0.2s ease-out forwards; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0b1020; }
+    ::-webkit-scrollbar-thumb { background: #22304d; border-radius: 999px; }
+  </style>
+</head>
+<body class="min-h-screen bg-[#0b1020] text-slate-100 antialiased">
+
+  <!-- =========================================================
+       1. STRICT ACTIVATION GATE (BOOT SCREEN — STUDENT ONLY)
+       ========================================================= -->
+  <div id="gateScreen" class="min-h-screen flex flex-col items-center justify-center px-4 py-10">
+    <div class="w-full max-w-md flex flex-col gap-5">
+      <div class="text-center space-y-1.5">
+        <div class="inline-flex items-center gap-2 rounded-full bg-[#131b2e] border border-[#22304d] px-3.5 py-1 text-[11px] font-bold tracking-wide text-blue-400">
+          <span>JET • Activation Gate</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">JET Studio</h1>
+        <p class="text-xs sm:text-sm font-medium text-blue-300/90">
+          JAMB Excellence Tutorial — Building Scholars. Securing Admissions.
+        </p>
+      </div>
+
+      <div class="card p-5 sm:p-6 shadow-2xl flex flex-col gap-4">
+        <div>
+          <h2 class="text-base font-bold text-white">Enter your activation key</h2>
+          <p class="text-xs text-slate-400 mt-1">
+            This app is locked to your personal student profile. Enter the activation key issued by your tutor to unlock your study workspace.
+          </p>
+        </div>
+
+        <form id="gateForm" class="flex flex-col gap-3">
+          <input
+            id="gateInput"
+            type="text"
+            autocomplete="off"
+            placeholder="e.g. JET-SUMAYYAH-30D"
+            class="w-full rounded-xl bg-[#0b1020] border border-[#22304d] focus:border-blue-500 focus:outline-none px-4 py-3 text-sm font-mono text-white placeholder-slate-500"
+          />
+          <button
+            type="submit"
+            class="w-full rounded-xl bg-[#2563eb] hover:bg-blue-500 active:scale-[0.99] py-3 text-sm font-bold text-white transition"
+          >
+            Activate Student Workspace
+          </button>
+        </form>
+
+        <div id="gateError" class="hidden rounded-xl border border-red-500/40 bg-red-950/60 px-3.5 py-2.5 text-xs font-medium text-red-200"></div>
+
+        <!-- Clickable Sample Keys -->
+        <div class="rounded-xl border border-[#22304d] bg-[#0e1526] p-3.5 flex flex-col gap-2">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            Sample Keys (Click to Fill)
+          </div>
+          <div class="flex flex-col gap-1.5 text-xs">
+            <button type="button" data-sample="JET-SUMAYYAH-30D" class="sample-key-btn flex items-center justify-between rounded-lg bg-[#131b2e] hover:bg-[#1a243d] border border-[#22304d] px-3 py-2 text-left transition">
+              <span class="font-mono font-bold text-blue-300">JET-SUMAYYAH-30D</span>
+              <span class="text-[11px] text-slate-400">Sulaiman Sumayyah • 30d</span>
+            </button>
+            <button type="button" data-sample="JET-MARYAM-14D" class="sample-key-btn flex items-center justify-between rounded-lg bg-[#131b2e] hover:bg-[#1a243d] border border-[#22304d] px-3 py-2 text-left transition">
+              <span class="font-mono font-bold text-blue-300">JET-MARYAM-14D</span>
+              <span class="text-[11px] text-slate-400">Maryam Adegboye • 14d</span>
+            </button>
+            <button type="button" data-sample="BIO-ROHIM-001" class="sample-key-btn flex items-center justify-between rounded-lg bg-[#131b2e] hover:bg-[#1a243d] border border-[#22304d] px-3 py-2 text-left transition">
+              <span class="font-mono font-bold text-blue-300">BIO-ROHIM-001</span>
+              <span class="text-[11px] text-slate-400">Adisa Abdulrohim • 30d</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <p class="text-center text-[11px] text-slate-500">
+        100% Offline-First Student Mode • Zero AI / Deterministic Logic
+      </p>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       2. MANDATORY 4 UTME SUBJECT COMBINATION LOCK
+       ========================================================= -->
+  <div id="subjectSelectScreen" class="hidden min-h-screen flex flex-col items-center justify-center px-4 py-10">
+    <div class="w-full max-w-lg flex flex-col gap-5">
+      <div class="text-center space-y-1.5">
+        <div class="inline-flex items-center gap-2 rounded-full bg-blue-500/15 border border-blue-500/30 px-3.5 py-1 text-[11px] font-bold text-blue-300">
+          <span>Step 2 of 2 • Subject Combination</span>
+        </div>
+        <h1 class="text-2xl font-extrabold tracking-tight text-white">JAMB EXCELLENCE TUTORIAL</h1>
+        <p class="text-xs font-medium text-blue-300/90">Building Scholars. Securing Admissions.</p>
+        <p id="subSelStudentName" class="text-xs sm:text-sm text-slate-400 pt-1">
+          English Language is compulsory. Choose exactly 3 additional subjects for your sprint.
+        </p>
+      </div>
+
+      <div class="card p-5 sm:p-6 shadow-2xl flex flex-col gap-4">
+        <!-- Compulsory English Card -->
+        <div class="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <input type="checkbox" checked disabled class="h-4 w-4 accent-emerald-500 rounded cursor-not-allowed" />
+            <div>
+              <div class="text-sm font-bold text-white">English Language</div>
+              <div class="text-[11px] text-emerald-300">Compulsory UTME subject (locked)</div>
+            </div>
+          </div>
+          <span class="rounded-md bg-emerald-500/20 border border-emerald-500/40 px-2 py-0.5 text-[10px] font-extrabold text-emerald-300">LOCKED</span>
+        </div>
+
+        <div class="text-xs font-semibold text-slate-300 flex items-center justify-between">
+          <span>Choose EXACTLY 3 elective subjects:</span>
+          <span id="subSelCounter" class="rounded-full bg-[#0e1526] border border-[#22304d] px-2.5 py-0.5 text-[11px] font-bold text-amber-300 tabular-nums">
+            1/4 subjects selected: English + 0 chosen
+          </span>
+        </div>
+
+        <!-- Electives Grid -->
+        <div id="electivesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+        <button
+          id="lockSubjectsBtn"
+          type="button"
+          disabled
+          class="w-full rounded-xl bg-[#2563eb] hover:bg-blue-500 disabled:bg-slate-800 disabled:text-slate-500 disabled:cursor-not-allowed py-3 text-sm font-bold text-white transition"
+        >
+          Confirm &amp; Lock My 4 Subjects
+        </button>
+
+        <p class="text-[11px] text-center text-slate-500">
+          Only your 4 locked subjects will appear in Topic Hub, Sprint &amp; Calendar, and Mocks.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       3. POST-ACTIVATION STUDENT SHELL (NO ADMIN PORTAL)
+       ========================================================= -->
+  <div id="studentApp" class="hidden min-h-screen flex flex-col pb-12">
+    <header class="sticky top-0 z-40 bg-[#0b1020]/95 backdrop-blur border-b border-[#22304d]">
+      <div class="mx-auto max-w-5xl px-3 sm:px-5 py-3 flex flex-col gap-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="min-w-0">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-tight">
+              JAMB EXCELLENCE TUTORIAL
+            </h1>
+            <p class="text-[10px] sm:text-[11px] font-medium text-blue-300/90 truncate">
+              Building Scholars. Securing Admissions.
+            </p>
+            <p id="activeStudentLine" class="text-[11px] font-medium text-slate-400 truncate mt-0.5">
+              Student Workspace
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span id="hdrTokens" class="rounded-full bg-[#131b2e] border border-[#22304d] px-2.5 py-1 text-[11px] font-semibold text-slate-200 tabular-nums">Tokens: 0</span>
+            <span id="hdrQueue" class="rounded-full bg-[#131b2e] border border-[#22304d] px-2.5 py-1 text-[11px] font-semibold text-slate-300 tabular-nums">Queue: 0</span>
+            <button id="netToggleBtn" type="button" class="inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/15 px-2.5 py-1 text-[11px] font-semibold text-amber-300 transition active:scale-95">
+              <span id="netDot" class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>
+              <span id="netLabel">Offline</span>
+            </button>
+            <button id="syncBtn" type="button" class="rounded-full bg-[#131b2e] hover:bg-[#1c2742] border border-[#22304d] px-2.5 py-1 text-[11px] font-semibold text-white transition active:scale-95">Sync</button>
+            <button id="lockBtn" type="button" class="rounded-full bg-[#131b2e] hover:bg-red-950/60 border border-[#22304d] hover:border-red-500/40 px-2.5 py-1 text-[11px] font-semibold text-slate-200 hover:text-red-200 transition active:scale-95">Lock</button>
+          </div>
+        </div>
+
+        <!-- Locked 4-Subject Combo Pill + Live Countdown Strip -->
+        <div class="rounded-xl border border-[#22304d] bg-[#131b2e] px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-2 font-semibold text-blue-300">
+            <span id="stripToday">Today: 2026-12-20</span>
+            <span class="text-slate-600">•</span>
+            <span id="stripEnd" class="text-slate-300">Ends: --</span>
+            <span class="text-slate-600">•</span>
+            <span id="stripDay" class="text-slate-300">Day 1 of 30</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="hdrComboPill" class="rounded-full bg-blue-500/15 border border-blue-500/30 px-2.5 py-0.5 text-[10px] font-bold text-blue-200">
+              4 Subjects Locked
+            </span>
+            <div id="stripCountdown" class="font-semibold text-emerald-300 tabular-nums">
+              00:00:00
+            </div>
+          </div>
+        </div>
+
+        <!-- ONLY 3 Student Tabs -->
+        <nav class="flex items-center gap-1.5 overflow-x-auto pb-0.5" aria-label="Student Navigation">
+          <button data-tab="hub" type="button" class="nav-tab rounded-lg px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition bg-[#2563eb] text-white">Topic Hub</button>
+          <button data-tab="sprint" type="button" class="nav-tab rounded-lg px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition bg-[#131b2e] text-slate-300 hover:bg-[#1c2742]">Sprint &amp; Calendar</button>
+          <button data-tab="review" type="button" class="nav-tab rounded-lg px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition bg-[#131b2e] text-slate-300 hover:bg-[#1c2742]">Review &amp; Leaderboard</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-5xl w-full px-3 sm:px-5 py-4 flex flex-col gap-4">
+
+      <!-- TAB 1: TOPIC HUB -->
+      <section id="tab-hub" class="tab-view flex flex-col gap-4">
+        <div class="rounded-2xl border border-blue-500/30 bg-gradient-to-r from-[#112456] to-[#0f1933] p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-white">Enforced 3-Stage Mastery Path</h2>
+            <p class="text-xs text-blue-200/80 mt-0.5">
+              Stage 1 (50 Diagnostic) → Stage 2 (Micro-Lesson Summary + 5 Instant Checks) → Stage 3 (50 Mastery).
+            </p>
+          </div>
+          <span class="rounded-xl bg-[#0b1020]/80 border border-[#22304d] px-3 py-1.5 text-xs font-bold text-emerald-300">No 100-Q Skip</span>
+        </div>
+
+        <!-- Subject Filter Pills (STRICTLY English + 3 Chosen) -->
+        <div id="subjectPills" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
+
+        <!-- Topics List -->
+        <div id="topicList" class="flex flex-col gap-2.5"></div>
+      </section>
+
+      <!-- TAB 2: SPRINT & CALENDAR -->
+      <section id="tab-sprint" class="tab-view hidden flex flex-col gap-4">
+        <div class="card p-4 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-white">Recurring 3-Day Sprint Cycle</h2>
+              <p class="text-xs text-slate-400">Built strictly from your 4 locked UTME subjects (English + 3 chosen).</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5 text-[10px] font-semibold">
+              <span class="rounded bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-emerald-300">Completed</span>
+              <span class="rounded bg-blue-500/15 border border-blue-500/30 px-2 py-0.5 text-blue-300">Today</span>
+              <span class="rounded bg-[#0e1526] border border-[#22304d] px-2 py-0.5 text-slate-300">Upcoming</span>
+            </div>
+          </div>
+          <div id="calendarGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: REVIEW & LEADERBOARD -->
+      <section id="tab-review" class="tab-view hidden flex flex-col gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="card p-4 lg:col-span-2 flex flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold text-white">"Did You Know" Flip Cards</h2>
+                <p class="text-xs text-slate-400">Missed questions from inline checks and CBT sets appear here automatically.</p>
+              </div>
+              <button id="clearMasteredBtn" type="button" class="rounded-lg bg-[#0e1526] hover:bg-[#1a243d] border border-[#22304d] px-3 py-1.5 text-xs font-semibold text-slate-200">Clear Mastered</button>
+            </div>
+            <div id="flipCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          </div>
+
+          <div class="card p-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-bold text-white">Cohort Leaderboard (/400)</h2>
+              <span id="lbStatus" class="text-[11px] font-semibold text-amber-300">Offline Queue</span>
+            </div>
+            <div id="leaderboardList" class="flex flex-col gap-2"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- =========================================================
+       4. TOPIC OVERVIEW ("What is inside") + MICRO-LESSON READER
+       ========================================================= -->
+  <div id="topicModal" class="fixed inset-0 z-50 hidden bg-[#0b1020] overflow-y-auto flex flex-col">
+    <div class="sticky top-0 z-20 bg-[#0b1020]/95 backdrop-blur border-b border-[#22304d] px-3 sm:px-5 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="closeTopicBtn" type="button" class="h-8 w-8 rounded-lg bg-[#131b2e] hover:bg-[#1c2742] border border-[#22304d] text-white font-bold flex items-center justify-center shrink-0">‹</button>
+        <div class="min-w-0">
+          <div id="tmSubject" class="text-[10px] font-bold uppercase tracking-wider text-blue-400">Biology</div>
+          <h3 id="tmTitle" class="text-sm sm:text-base font-bold text-white truncate">Excretion</h3>
+        </div>
+      </div>
+      <button id="tmModeToggleBtn" type="button" class="rounded-lg bg-[#131b2e] hover:bg-[#1c2742] border border-[#22304d] px-3 py-1.5 text-xs font-semibold text-slate-200 shrink-0">Read Notes</button>
+    </div>
+
+    <div class="mx-auto w-full max-w-2xl px-3 sm:px-5 py-4 flex-1 pb-24 flex flex-col gap-4">
+      <div id="tmOverview" class="flex flex-col gap-4">
+        <div class="card p-4 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">Enforced 3-Stage Gate</span>
+              <h4 class="text-sm font-bold text-white">Complete each stage in order (No 100-Q skip)</h4>
+            </div>
+            <button id="demoUnlockBtn" type="button" class="rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 px-2.5 py-1 text-[10px] font-bold text-amber-300">
+              Demo: Unlock Stages
+            </button>
+          </div>
+          <div id="tmStagesList" class="flex flex-col gap-2"></div>
+        </div>
+
+        <div class="card p-4 flex flex-col gap-2">
+          <h4 class="text-sm font-bold text-white pb-1">What is inside</h4>
+          <div id="tmInsideList" class="flex flex-col divide-y divide-[#22304d]/70"></div>
+        </div>
+      </div>
+
+      <div id="tmReader" class="hidden flex flex-col gap-4"></div>
+    </div>
+
+    <div id="tmBottomBar" class="hidden fixed bottom-0 inset-x-0 z-30 bg-[#0b1020]/95 backdrop-blur border-t border-[#22304d] px-3 sm:px-5 py-3">
+      <div class="mx-auto max-w-2xl flex items-center justify-between gap-2.5">
+        <button id="tmPrevBtn" type="button" class="h-10 w-10 rounded-xl bg-[#131b2e] hover:bg-[#1c2742] border border-[#22304d] text-white font-bold flex items-center justify-center disabled:opacity-40">‹</button>
+        <button id="tmStepBtn" type="button" class="flex-1 max-w-[200px] h-10 rounded-xl bg-[#131b2e] hover:bg-[#1c2742] border border-[#22304d] text-xs font-bold text-white flex items-center justify-center gap-1">
+          <span id="tmStepText">1 of 11</span> <span class="text-slate-400">▾</span>
+        </button>
+        <button id="tmNextBtn" type="button" class="h-10 rounded-xl bg-[#2563eb] hover:bg-blue-500 px-5 text-xs font-bold text-white flex items-center justify-center">Next ›</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       5. CBT RUNNER MODAL (Stage 1 Diagnostic & Stage 3 Mastery)
+       ========================================================= -->
+  <div id="cbtModal" class="fixed inset-0 z-50 hidden bg-[#0b1020] overflow-y-auto flex flex-col">
+    <div class="sticky top-0 z-20 bg-[#0b1020]/95 backdrop-blur border-b border-[#22304d] px-3 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <div id="cbtStageLabel" class="text-[10px] font-bold uppercase tracking-wider text-blue-400">STAGE 1 DIAGNOSTIC</div>
+        <h3 id="cbtTopicTitle" class="text-sm font-bold text-white">Excretion</h3>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="cbtTimer" class="rounded-lg bg-[#131b2e] border border-[#22304d] px-2.5 py-1 text-xs font-mono font-bold text-emerald-300">00:15:00</span>
+        <button id="cbtExitBtn" type="button" class="rounded-lg bg-red-600/20 border border-red-500/40 px-2.5 py-1 text-xs font-semibold text-red-200">Exit</button>
+      </div>
+    </div>
+
+    <div class="mx-auto w-full max-w-3xl px-3 sm:px-5 py-4 flex-1 flex flex-col gap-4 pb-24">
+      <div id="cbtPalette" class="flex flex-wrap gap-1.5"></div>
+      <div id="cbtBody" class="card p-4 sm:p-5 flex flex-col gap-3"></div>
+    </div>
+
+    <div id="cbtFooter" class="fixed bottom-0 inset-x-0 z-30 bg-[#0b1020]/95 backdrop-blur border-t border-[#22304d] px-3 sm:px-5 py-3">
+      <div class="mx-auto max-w-3xl flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <button id="cbtPrevBtn" type="button" class="rounded-xl bg-[#131b2e] hover:bg-[#1c2742] border border-[#22304d] px-4 py-2 text-xs font-semibold text-white">Prev</button>
+          <button id="cbtNextBtn" type="button" class="rounded-xl bg-[#131b2e] hover:bg-[#1c2742] border border-[#22304d] px-4 py-2 text-xs font-semibold text-white">Next</button>
+          <button id="cbtFlagBtn" type="button" class="rounded-xl bg-amber-500/15 border border-amber-500/40 px-3 py-2 text-xs font-semibold text-amber-300">Flag</button>
+        </div>
+        <button id="cbtSubmitBtn" type="button" class="rounded-xl bg-[#16a34a] hover:bg-green-500 px-5 py-2 text-xs font-extrabold text-white">Submit Stage</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOASTS -->
+  <div id="toastWrap" class="fixed bottom-5 right-4 z-[70] flex flex-col gap-2 max-w-xs sm:max-w-sm"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'jet_student_preview_v2';
+      const TODAY_ISO = '2026-12-20';
+      const ELECTIVES = ['Biology', 'Chemistry', 'Physics', 'Mathematics'];
+
+      const VALID_KEYS = {
+        'JET-SUMAYYAH-30D': { key: 'JET-SUMAYYAH-30D', name: 'Sulaiman Sumayyah', days: 30, cohort: 'UTME-SCI' },
+        'JET-MARYAM-14D':   { key: 'JET-MARYAM-14D',   name: 'Maryam Adegboye', days: 14, cohort: 'UTME-SCI' },
+        'BIO-ROHIM-001':    { key: 'BIO-ROHIM-001',    name: 'Adisa Abdulrohim Olamilekan', days: 30, cohort: 'UTME-BIO' }
+      };
+
+      const EXCRETORY_SVG = `
+        <svg viewBox="0 0 360 220" class="w-full h-auto max-h-64 rounded-xl bg-[#0e1526] border border-[#22304d]">
+          <circle cx="180" cy="30" r="17" fill="#cbb6a0" />
+          <path d="M148 56 Q180 48 212 56 L224 126 L210 198 L150 198 L136 126 Z" fill="#cbb6a0" />
+          <ellipse cx="160" cy="92" rx="14" ry="24" fill="#ea8fa1" />
+          <ellipse cx="200" cy="92" rx="14" ry="24" fill="#ea8fa1" />
+          <ellipse cx="180" cy="130" rx="28" ry="11" fill="#df7a6a" />
+          <ellipse cx="158" cy="160" rx="8" ry="13" fill="#d96b59" />
+          <ellipse cx="202" cy="160" rx="8" ry="13" fill="#d96b59" />
+          <line x1="162" y1="170" x2="177" y2="184" stroke="#d97706" stroke-width="2.5" />
+          <line x1="198" y1="170" x2="183" y2="184" stroke="#d97706" stroke-width="2.5" />
+          <ellipse cx="180" cy="186" rx="11" ry="9" fill="#d97706" />
+          <line x1="210" y1="62" x2="245" y2="54" stroke="#94a3b8" stroke-width="1.2" />
+          <text x="250" y="54" fill="#f1f5f9" font-size="11" font-weight="700">Skin</text>
+          <text x="250" y="66" fill="#94a3b8" font-size="9.5">sweat: water, salts</text>
+          <line x1="148" y1="90" x2="108" y2="84" stroke="#94a3b8" stroke-width="1.2" />
+          <text x="104" y="84" text-anchor="end" fill="#f1f5f9" font-size="11" font-weight="700">Lungs</text>
+          <text x="104" y="96" text-anchor="end" fill="#94a3b8" font-size="9.5">CO₂ and water</text>
+          <line x1="206" y1="130" x2="245" y2="124" stroke="#94a3b8" stroke-width="1.2" />
+          <text x="250" y="124" fill="#f1f5f9" font-size="11" font-weight="700">Liver</text>
+          <text x="250" y="136" fill="#94a3b8" font-size="9.5">urea, bile pigments</text>
+          <line x1="150" y1="160" x2="108" y2="156" stroke="#94a3b8" stroke-width="1.2" />
+          <text x="104" y="156" text-anchor="end" fill="#f1f5f9" font-size="11" font-weight="700">Kidneys</text>
+          <text x="104" y="168" text-anchor="end" fill="#94a3b8" font-size="9.5">urea, water, salts</text>
+          <line x1="191" y1="186" x2="245" y2="186" stroke="#94a3b8" stroke-width="1.2" />
+          <text x="250" y="190" fill="#f1f5f9" font-size="11" font-weight="700">Bladder</text>
+        </svg>
+      `;
+
+      const EXCRETION_CHECKS = [
+        { q: 'Excretion is the removal of', opts: ['spores only', 'metabolic waste', 'seeds mainly', 'undigested food'], ans: 1, exp: 'Excretion specifically removes waste products made by chemical reactions (metabolism) inside cells.' },
+        { q: 'Which is an excretory product and NOT egested?', opts: ['vomit', 'urea', 'faeces', 'mucus'], ans: 1, exp: 'Urea is produced in the liver from excess amino acids, making it a true metabolic waste.' },
+        { q: 'Which organ is NOT an excretory organ?', opts: ['kidney', 'skin', 'lung', 'pancreas'], ans: 3, exp: 'The pancreas secretes digestive enzymes and hormones (insulin and glucagon), not metabolic waste.' },
+        { q: 'Carbon dioxide is mainly excreted by the', opts: ['skin', 'liver', 'kidneys', 'lungs'], ans: 3, exp: 'The lungs diffuse CO₂ from the blood into the alveoli to be breathed out.' },
+        { q: 'Where is urea formed in the human body?', opts: ['kidney', 'bladder', 'liver', 'stomach'], ans: 2, exp: 'The liver deaminates excess amino acids to produce urea.' }
+      ];
+
+      const EXCRETION_SECTION_1 = {
+        heading: 'What is excretion?',
+        prose: [
+          'Your body is exactly like a busy kitchen. Inside you are trillions of tiny cells "cooking" all day and night—burning glucose for energy, building proteins, and breaking down worn-out parts. Together, these chemical activities are called <strong>metabolism</strong>.',
+          'Just like cooking, metabolism leaves waste behind. If that waste stays inside you, it slowly poisons your cells. That refuse disposal system is <strong>excretion</strong>.'
+        ],
+        definition: {
+          label: 'DEFINITION',
+          text: 'Excretion is the removal of the waste products of metabolism from the body of a living organism.',
+          sub: 'Hold on to the words waste of metabolism. To be called excretion, the waste must have been made inside the body’s own cells.'
+        },
+        trapHeading: 'Excretion is not the same as egestion',
+        trapProse: 'This is the first trap JAMB sets. Undigested corn skin and fibre never enter your blood or any cell—they simply pass through the gut tube and leave as <strong>faeces</strong> (<strong>egestion</strong>). Urea and CO₂ were made <em>inside your cells</em>, so removing them is <strong>excretion</strong>.',
+        compare: {
+          aTitle: 'Excretion',
+          aText: 'Removes waste made inside the cells by metabolism, such as urea, CO₂, excess salts and bile pigments.',
+          bTitle: 'Egestion',
+          bText: 'Removes undigested food (faeces) that was never absorbed and never entered any cell. It only passed through the gut.'
+        },
+        remember: 'Faeces is NOT an excretory product because it was never made by the cells. Passing faeces is egestion. The one small exception is the brown bile pigment mixed into faeces—made by the liver, so it is excretory.',
+        factsHeading: 'Where each waste product comes from',
+        facts: [
+          { num: 1, title: 'Carbon dioxide', text: 'Made in every cell during respiration when glucose is burnt for energy.' },
+          { num: 2, title: 'Water', text: 'Also made during respiration and taken in through food and drink.' },
+          { num: 3, title: 'Urea', text: 'Made in the liver when extra amino acids from protein foods are broken down.' },
+          { num: 4, title: 'Mineral salts', text: 'Extra salts from food, more than the body needs.' },
+          { num: 5, title: 'Bile pigments', text: 'Made in the liver when old, worn-out red blood cells are broken down.' },
+          { num: 6, title: 'Uric acid', text: 'A nitrogen waste. Main nitrogen waste of birds and reptiles.' }
+        ],
+        diagram: {
+          title: 'The excretory organs of the human body',
+          svg: EXCRETORY_SVG,
+          caption: 'Four organs remove waste: lungs breathe out CO₂, liver makes urea and bile pigments, kidneys make urine, and skin loses sweat.'
+        },
+        checks: EXCRETION_CHECKS
+      };
+
+      const EXCRETION_TITLES = [
+        'What is excretion?', 'The urinary system', 'The nephron', 'Urine', 'Water balance',
+        'Kidney failure', 'The liver', 'The skin', 'Plants', 'Other animals', 'More facts'
+      ];
+
+      const TOPICS = [
+        {
+          id: 'bio-excretion', subject: 'Biology', num: 8, title: 'Excretion', status: 'FREE', questionTotal: 100,
+          sections: EXCRETION_TITLES.map((title, i) => i === 0 ? EXCRETION_SECTION_1 : {
+            heading: title,
+            prose: [`Concise study notes for <strong>${title}</strong>. Master the core concept and complete the 5 inline checks below.`],
+            definition: { label: 'KEY POINT', text: `${title} is essential for maintaining internal balance (homeostasis).`, sub: 'Tap an option below to reveal the explanation immediately.' },
+            checks: EXCRETION_CHECKS
+          }),
+          diagnosticQs: [
+            { q: 'Removing undigested food from the gut is called:', opts: ['Excretion', 'Egestion', 'Secretion', 'Respiration'], ans: 1, exp: 'Undigested food never enters body cells, so passing it out as faeces is egestion.' },
+            { q: 'Nitrogenous waste formed from excess amino acids in mammals is:', opts: ['Glucose', 'Starch', 'Urea', 'Glycogen'], ans: 2, exp: 'The liver deaminates excess amino acids into urea.' },
+            { q: 'Bile pigments are formed from the breakdown of:', opts: ['White blood cells', 'Old red blood cells', 'Platelets', 'Plasma proteins'], ans: 1, exp: 'Old RBCs are broken down in the liver into bile pigments.' },
+            { q: 'Which organ eliminates sweat containing water and salts?', opts: ['Skin', 'Lungs', 'Liver', 'Spleen'], ans: 0, exp: 'Sweat glands in the skin excrete excess water and salts.' },
+            { q: 'Main nitrogenous waste excreted by birds and reptiles is:', opts: ['Ammonia', 'Urea', 'Uric acid', 'Lactic acid'], ans: 2, exp: 'Uric acid is insoluble and conserves water.' }
+          ],
+          masteryQs: [
+            { q: 'Which process occurs in the glomerulus of a kidney?', opts: ['Selective reabsorption', 'Ultrafiltration', 'Deamination', 'Osmoregulation'], ans: 1, exp: 'High pressure forces small molecules into Bowman’s capsule.' },
+            { q: 'A person with ADH deficiency produces:', opts: ['Little concentrated urine', 'Large volumes of dilute urine', 'No urine', 'Bloody urine'], ans: 1, exp: 'Without ADH, less water is reabsorbed in the collecting duct.' },
+            { q: 'In plants, excess CO₂ and O₂ leave through:', opts: ['Root hairs', 'Stomata and lenticels', 'Xylem', 'Phloem'], ans: 1, exp: 'Gases diffuse out via stomata and lenticels.' }
+          ]
+        },
+        {
+          id: 'eng-lexis', subject: 'English Language', num: 1, title: 'Lexis & Structure', status: 'FREE', questionTotal: 100,
+          sections: [{
+            heading: 'Concord & Antonyms',
+            prose: ['A singular subject always takes a singular verb. Watch out for JAMB traps like <em>neither...nor</em> where the verb agrees with the nearer subject.'],
+            definition: { label: 'RULE', text: 'Neither the boys nor their teacher IS present.', sub: 'Proximity concord applies to either/or and neither/nor.' },
+            checks: [
+              { q: 'Opposite of "benevolent":', opts: ['Kind', 'Malevolent', 'Generous', 'Calm'], ans: 1, exp: 'Malevolent means wishing evil or harm.' },
+              { q: 'Synonym of "candid":', opts: ['Deceitful', 'Frank', 'Shy', 'Cruel'], ans: 1, exp: 'Candid means honest and frank.' },
+              { q: 'The committee ___ divided in their opinions.', opts: ['is', 'are', 'was', 'has'], ans: 1, exp: 'When members act individually, a collective noun takes a plural verb.' },
+              { q: 'He prefers tea ___ coffee.', opts: ['than', 'to', 'over', 'from'], ans: 1, exp: 'The correct preposition with "prefer" is "to".' },
+              { q: 'Opposite of "ephemeral":', opts: ['Brief', 'Permanent', 'Weak', 'Short'], ans: 1, exp: 'Ephemeral means lasting a very short time; permanent is the opposite.' }
+            ]
+          }],
+          diagnosticQs: [{ q: 'Neither the boys nor their teacher ___ present.', opts: ['are', 'is', 'were', 'have'], ans: 1, exp: 'The verb agrees with the nearer subject (teacher).' }],
+          masteryQs: [{ q: 'Synonym of "candid":', opts: ['Deceitful', 'Frank', 'Shy', 'Cruel'], ans: 1, exp: 'Candid means honest and frank.' }]
+        },
+        {
+          id: 'chem-stoich', subject: 'Chemistry', num: 1, title: 'Stoichiometry', status: 'FREE', questionTotal: 100,
+          sections: [{
+            heading: 'Moles & STP',
+            prose: ['At STP, 1 mole of any gas occupies <strong>22.4 dm³</strong>.'],
+            checks: [
+              { q: 'Volume of 0.5 mol O₂ at STP:', opts: ['11.2 dm³', '22.4 dm³', '44.8 dm³', '5.6 dm³'], ans: 0, exp: '0.5 × 22.4 = 11.2 dm³.' },
+              { q: 'Molar mass of CaCO₃ (Ca=40, C=12, O=16):', opts: ['84 g mol-¹', '100 g mol-¹', '106 g mol-¹', '120 g mol-¹'], ans: 1, exp: '40 + 12 + 48 = 100 g mol-¹.' },
+              { q: 'Avogadro constant is:', opts: ['6.02 × 10²³', '3.0 × 10⁸', '9.81', '1.6 × 10-¹⁹'], ans: 0, exp: 'One mole contains 6.02 × 10²³ particles.' },
+              { q: 'Moles in 44g of CO₂ (C=12, O=16):', opts: ['0.5 mol', '1.0 mol', '2.0 mol', '1.5 mol'], ans: 1, exp: 'Molar mass of CO₂ = 12 + 32 = 44 g mol-¹.' },
+              { q: 'SI unit of amount of substance:', opts: ['gram', 'mole', 'litre', 'dm³'], ans: 1, exp: 'The mole (mol) is the SI unit.' }
+            ]
+          }],
+          diagnosticQs: [{ q: 'Molar mass of CaCO₃ (Ca=40, C=12, O=16):', opts: ['84 g mol-¹', '100 g mol-¹', '106 g mol-¹', '120 g mol-¹'], ans: 1, exp: '40 + 12 + 48 = 100 g mol-¹.' }],
+          masteryQs: [{ q: 'Avogadro constant is:', opts: ['6.02 × 10²³', '3.0 × 10⁸', '9.81', '1.6 × 10-¹⁹'], ans: 0, exp: 'One mole contains 6.02 × 10²³ particles.' }]
+        },
+        {
+          id: 'phy-motion', subject: 'Physics', num: 1, title: 'Motion & Kinematics', status: 'FREE', questionTotal: 100,
+          sections: [{
+            heading: 'Equations of Motion',
+            prose: ['For constant acceleration <strong>a</strong> in ms-²: v = u + at.'],
+            checks: [
+              { q: 'Slope of a v-t graph gives:', opts: ['Speed', 'Acceleration', 'Displacement', 'Mass'], ans: 1, exp: 'Gradient of a velocity-time graph equals acceleration.' },
+              { q: '36 km/h converted to ms-¹ is:', opts: ['10 ms-¹', '12 ms-¹', '15 ms-¹', '20 ms-¹'], ans: 0, exp: '36 ÷ 3.6 = 10 ms-¹.' },
+              { q: 'SI unit of impulse is:', opts: ['N s-¹', 'N s', 'J s', 'W'], ans: 1, exp: 'Impulse = Force × time = N s.' },
+              { q: 'Area under a v-t graph gives:', opts: ['Acceleration', 'Displacement', 'Force', 'Power'], ans: 1, exp: 'Area equals displacement / distance.' },
+              { q: 'Velocity of a body at rest is:', opts: ['1 ms-¹', '0 ms-¹', '9.8 ms-¹', 'constant'], ans: 1, exp: 'At rest means u = 0 ms-¹.' }
+            ]
+          }],
+          diagnosticQs: [{ q: '36 km/h converted to ms-¹ is:', opts: ['10 ms-¹', '12 ms-¹', '15 ms-¹', '20 ms-¹'], ans: 0, exp: '36 ÷ 3.6 = 10 ms-¹.' }],
+          masteryQs: [{ q: 'SI unit of impulse is:', opts: ['N s-¹', 'N s', 'J s', 'W'], ans: 1, exp: 'Impulse = Force × time = N s.' }]
+        },
+        {
+          id: 'math-calc', subject: 'Mathematics', num: 1, title: 'Calculus Basics', status: 'FREE', questionTotal: 100,
+          sections: [{
+            heading: 'Power Rule',
+            prose: ['If y = xⁿ, then dy/dx = nxⁿ-¹.'],
+            checks: [
+              { q: 'Derivative of x³:', opts: ['3x²', 'x²', '3x', '2x³'], ans: 0, exp: 'Apply power rule: 3x².' },
+              { q: 'Derivative of a constant is:', opts: ['1', '0', 'x', '-1'], ans: 1, exp: 'Rate of change of a constant is 0.' },
+              { q: 'Integral of 2x dx is:', opts: ['x² + C', '2x² + C', 'x + C', '2 + C'], ans: 0, exp: 'Raise power by 1 and divide by 2.' },
+              { q: 'Derivative of 5x is:', opts: ['5', '5x', '0', 'x'], ans: 0, exp: 'Slope of y = 5x is 5.' },
+              { q: 'At a turning point, dy/dx equals:', opts: ['1', '0', '-1', '∞'], ans: 1, exp: 'Stationary points occur where dy/dx = 0.' }
+            ]
+          }],
+          diagnosticQs: [{ q: 'Derivative of a constant is:', opts: ['1', '0', 'x', '-1'], ans: 1, exp: 'Rate of change of a constant is 0.' }],
+          masteryQs: [{ q: 'Integral of 2x dx is:', opts: ['x² + C', '2x² + C', 'x + C', '2 + C'], ans: 0, exp: 'Raise power by 1 and divide by 2.' }]
+        }
+      ];
+
+      const DEFAULT_STATE = {
+        student: null,
+        selectedSubjects: null, // Array of 4 strings once locked: ['English Language', s1, s2, s3]
+        activeTab: 'hub',
+        activeSubject: 'English Language',
+        online: false,
+        tokens: 2,
+        queue: [],
+        progress: {},
+        reviewCards: [
+          {
+            id: 'rc-seed-1',
+            subject: 'Biology',
+            topic: 'Excretion',
+            q: 'Which organ is NOT an excretory organ?',
+            opts: ['kidney', 'skin', 'lung', 'pancreas'],
+            correct: 3,
+            exp: 'The pancreas secretes digestive enzymes and hormones, not metabolic waste.',
+            mastered: false
+          }
+        ],
+        leaderboard: [
+          { name: 'Chinedu Okafor', score: 342 },
+          { name: 'Sulaiman Sumayyah', score: 328 },
+          { name: 'Maryam Adegboye', score: 314 },
+          { name: 'Adisa Abdulrohim Olamilekan', score: 306 },
+          { name: 'Tunde Adeyemi', score: 295 }
+        ]
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+          const p = JSON.parse(raw);
+          return {
+            ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+            ...p,
+            progress: p.progress || {},
+            queue: Array.isArray(p.queue) ? p.queue : [],
+            reviewCards: Array.isArray(p.reviewCards) ? p.reviewCards : []
+          };
+        } catch {
+          return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        }
+      }
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      }
+
+      let state = loadState();
+      let draftElectives = [];
+
+      const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+      function toast(msg, type = 'info') {
+        const cls = {
+          success: 'border-emerald-500/40 bg-emerald-950/95 text-emerald-200',
+          warning: 'border-amber-500/40 bg-amber-950/95 text-amber-200',
+          error: 'border-red-500/40 bg-red-950/95 text-red-200',
+          info: 'border-blue-500/40 bg-blue-950/95 text-blue-200'
+        }[type] || 'border-blue-500/40 bg-blue-950/95 text-blue-200';
+        const el = document.createElement('div');
+        el.className = `toast-in rounded-xl border px-3.5 py-2.5 text-xs font-semibold shadow-2xl ${cls}`;
+        el.textContent = msg;
+        document.getElementById('toastWrap').appendChild(el);
+        setTimeout(() => el.remove(), 3000);
+      }
+
+      function getProg(id) {
+        if (!state.progress[id]) state.progress[id] = { s1: false, s2: false, s3: false };
+        return state.progress[id];
+      }
+
+      function addMissed(subject, topic, q, opts, correct, exp) {
+        if (state.reviewCards.some(c => c.q === q)) return;
+        state.reviewCards.unshift({
+          id: 'rc_' + Date.now() + Math.random().toString(36).slice(2, 5),
+          subject, topic, q, opts, correct, exp, mastered: false
+        });
+        saveState();
+      }
+
+      function updateCountdown() {
+        if (!state.student) return;
+        const days = state.student.days || 30;
+        const start = new Date(TODAY_ISO + 'T00:00:00');
+        const end = new Date(start.getTime() + (days - 1) * 86400000);
+        end.setHours(23, 59, 59, 999);
+        const endIso = `${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, '0')}-${String(end.getDate()).padStart(2, '0')}`;
+        const diff = Math.max(0, end.getTime() - Date.now());
+        const d = Math.floor(diff / 86400000);
+        const h = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
+        const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+        const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+        document.getElementById('stripToday').textContent = `Today: ${TODAY_ISO}`;
+        document.getElementById('stripEnd').textContent = `Ends: ${endIso}`;
+        document.getElementById('stripDay').textContent = `Day 1 of ${days}`;
+        document.getElementById('stripCountdown').textContent = `${d}d ${h}:${m}:${s}`;
+      }
+
+      // =========================================================
+      // SUBJECT COMBINATION ONBOARDING
+      // =========================================================
+      function renderSubjectSelector() {
+        document.getElementById('subSelStudentName').textContent =
+          `Welcome, ${state.student.name}. English Language is compulsory—pick exactly 3 additional subjects.`;
+        const grid = document.getElementById('electivesGrid');
+        grid.innerHTML = ELECTIVES.map(sub => {
+          const checked = draftElectives.includes(sub);
+          return `
+            <button type="button" data-esub="${sub}" class="esub-btn rounded-xl border p-3.5 flex items-center gap-3 text-left transition ${checked ? 'border-blue-500 bg-blue-600/20 text-white' : 'border-[#22304d] bg-[#0e1526] text-slate-300 hover:border-blue-500/40'}">
+              <span class="h-4 w-4 rounded border flex items-center justify-center text-[11px] font-bold ${checked ? 'border-blue-400 bg-blue-500 text-white' : 'border-slate-500'}">${checked ? '✓' : ''}</span>
+              <span class="text-sm font-bold">${sub}</span>
+            </button>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('.esub-btn').forEach(btn => btn.addEventListener('click', () => {
+          const s = btn.dataset.esub;
+          if (draftElectives.includes(s)) {
+            draftElectives = draftElectives.filter(x => x !== s);
+          } else if (draftElectives.length < 3) {
+            draftElectives.push(s);
+          } else {
+            toast('You can only choose 3 elective subjects alongside English.', 'warning');
+          }
+          renderSubjectSelector();
+        }));
+
+        const total = 1 + draftElectives.length;
+        const counter = document.getElementById('subSelCounter');
+        counter.textContent = `${total}/4 subjects selected: English + ${draftElectives.length} chosen`;
+        counter.className = `rounded-full border px-2.5 py-0.5 text-[11px] font-bold tabular-nums ${total === 4 ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300' : 'bg-[#0e1526] border-[#22304d] text-amber-300'}`;
+        document.getElementById('lockSubjectsBtn').disabled = total !== 4;
+      }
+
+      function renderShell() {
+        const hasStudent = Boolean(state.student);
+        const hasCombo = Array.isArray(state.selectedSubjects) && state.selectedSubjects.length === 4;
+
+        document.getElementById('gateScreen').classList.toggle('hidden', hasStudent);
+        document.getElementById('subjectSelectScreen').classList.toggle('hidden', !(hasStudent && !hasCombo));
+        document.getElementById('studentApp').classList.toggle('hidden', !(hasStudent && hasCombo));
+
+        if (!hasStudent) return;
+        if (!hasCombo) { renderSubjectSelector(); return; }
+
+        document.getElementById('activeStudentLine').textContent =
+          `${state.student.name} • ${state.student.cohort} • Key: ${state.student.key}`;
+        document.getElementById('hdrComboPill').textContent =
+          state.selectedSubjects.map(s => s === 'English Language' ? 'English' : s).join(' • ');
+        document.getElementById('hdrTokens').textContent = `Tokens: ${state.tokens}`;
+        document.getElementById('hdrQueue').textContent = `Queue: ${state.queue.length}`;
+
+        const on = state.online;
+        document.getElementById('netToggleBtn').className =
+          `inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition active:scale-95 ${on ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300' : 'border-amber-500/40 bg-amber-500/15 text-amber-300'}`;
+        document.getElementById('netDot').className = `h-1.5 w-1.5 rounded-full ${on ? 'bg-emerald-400' : 'bg-amber-400'}`;
+        document.getElementById('netLabel').textContent = on ? 'Online' : 'Offline';
+
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+          const active = btn.dataset.tab === state.activeTab;
+          btn.className = `nav-tab rounded-lg px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition ${active ? 'bg-[#2563eb] text-white' : 'bg-[#131b2e] text-slate-300 hover:bg-[#1c2742]'}`;
+        });
+        document.querySelectorAll('.tab-view').forEach(sec => sec.classList.toggle('hidden', sec.id !== `tab-${state.activeTab}`));
+        updateCountdown();
+      }
+
+      function renderHub() {
+        const combo = state.selectedSubjects || ['English Language'];
+        if (!combo.includes(state.activeSubject)) state.activeSubject = combo[0];
+
+        document.getElementById('subjectPills').innerHTML = combo.map(sub => {
+          const active = state.activeSubject === sub;
+          return `<button type="button" data-sub="${sub}" class="sub-pill rounded-full px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap border transition ${active ? 'bg-[#2563eb] border-blue-500 text-white' : 'bg-[#131b2e] border-[#22304d] text-slate-300 hover:border-blue-500/40'}">${sub}</button>`;
+        }).join('');
+        document.querySelectorAll('.sub-pill').forEach(b => b.addEventListener('click', () => {
+          state.activeSubject = b.dataset.sub;
+          saveState();
+          renderHub();
+        }));
+
+        const list = TOPICS.filter(t => t.subject === state.activeSubject);
+        document.getElementById('topicList').innerHTML = list.map(t => {
+          const p = getProg(t.id);
+          const done = (p.s1 ? 1 : 0) + (p.s2 ? 1 : 0) + (p.s3 ? 1 : 0);
+          return `
+            <button type="button" data-tid="${t.id}" class="open-topic-btn w-full card p-3.5 flex items-center justify-between gap-3 text-left hover:border-blue-500/50 transition">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="h-9 w-9 rounded-xl bg-[#0e1526] border border-[#22304d] text-blue-300 text-sm font-extrabold flex items-center justify-center shrink-0">${t.num}</span>
+                <div class="min-w-0">
+                  <div class="text-sm font-bold text-white truncate">${esc(t.title)}</div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">${t.sections.length} sections · ${t.questionTotal} QUESTIONS · ${done}/3 stages</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="rounded-md bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-extrabold text-emerald-300">FREE</span>
+                <span class="text-slate-500 font-bold">›</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+        document.querySelectorAll('.open-topic-btn').forEach(b => b.addEventListener('click', () => openTopic(b.dataset.tid)));
+      }
+
+      function renderSprint() {
+        const combo = state.selectedSubjects || ['English Language'];
+        const days = state.student ? state.student.days : 14;
+        const start = new Date(TODAY_ISO + 'T00:00:00');
+        let html = '';
+        for (let i = 0; i < Math.min(days, 14); i++) {
+          const d = new Date(start.getTime() + i * 86400000);
+          const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          const isMock = ((i % 3) + 1) === 3;
+          const focusSub = combo[i % combo.length];
+          const cls = i === 0 ? 'border-blue-500/50 bg-blue-500/15 text-blue-100' : 'border-[#22304d] bg-[#0e1526] text-slate-300';
+          html += `
+            <div class="rounded-xl border p-3 ${cls}">
+              <div class="flex justify-between text-[11px] font-bold"><span>Day ${i + 1}</span><span>${i === 0 ? 'Today' : 'Upcoming'}</span></div>
+              <div class="text-[10px] text-slate-400 mt-0.5">${iso}</div>
+              <div class="text-xs font-semibold mt-1">${isMock ? 'Timed Mock: 4 Locked Subjects' : `${esc(focusSub)}: 50 Diag → Summary → 50 Mast`}</div>
+            </div>
+          `;
+        }
+        document.getElementById('calendarGrid').innerHTML = html;
+      }
+
+      function renderReview() {
+        const grid = document.getElementById('flipCardsGrid');
+        grid.innerHTML = state.reviewCards.length ? state.reviewCards.map(c => `
+          <div class="flip-card" data-cid="${c.id}">
+            <div class="flip-inner min-h-[155px]">
+              <div class="flip-face card-soft p-3.5 flex flex-col justify-between gap-2 min-h-[155px]">
+                <div>
+                  <span class="text-[10px] font-bold text-blue-400">${esc(c.subject)} • ${esc(c.topic)}</span>
+                  <p class="text-xs font-semibold text-white mt-1">${esc(c.q)}</p>
+                </div>
+                <div class="flex items-center justify-between pt-2 border-t border-[#22304d] text-[11px]">
+                  <button type="button" class="flip-btn text-blue-400 font-semibold">Tap to Flip</button>
+                  <div class="flex gap-2">
+                    <button type="button" class="mast-btn font-semibold ${c.mastered ? 'text-emerald-400' : 'text-slate-400'}">${c.mastered ? 'Mastered' : 'Mark Mastered'}</button>
+                    <button type="button" class="del-btn text-slate-500 hover:text-red-300 font-semibold">Clear</button>
+                  </div>
+                </div>
+              </div>
+              <div class="flip-back flip-face absolute inset-0 card-soft border-blue-500/40 p-3.5 flex flex-col justify-between">
+                <div>
+                  <span class="text-[10px] font-bold text-emerald-300">Answer: ${esc(c.opts[c.correct])}</span>
+                  <p class="text-xs text-slate-300 mt-1">${esc(c.exp)}</p>
+                </div>
+                <button type="button" class="flip-btn text-left text-[11px] text-blue-400 font-semibold">Flip Back</button>
+              </div>
+            </div>
+          </div>
+        `).join('') : '<p class="text-xs text-slate-400">No missed questions yet.</p>';
+
+        grid.querySelectorAll('.flip-btn').forEach(b => b.addEventListener('click', () => b.closest('.flip-card').classList.toggle('flipped')));
+        grid.querySelectorAll('.mast-btn').forEach(b => b.addEventListener('click', () => {
+          const card = state.reviewCards.find(x => x.id === b.closest('.flip-card').dataset.cid);
+          if (card) { card.mastered = !card.mastered; saveState(); renderReview(); }
+        }));
+        grid.querySelectorAll('.del-btn').forEach(b => b.addEventListener('click', () => {
+          state.reviewCards = state.reviewCards.filter(x => x.id !== b.closest('.flip-card').dataset.cid);
+          saveState(); renderReview();
+        }));
+
+        document.getElementById('lbStatus').textContent = state.online ? 'Synced' : 'Offline Queue';
+        document.getElementById('leaderboardList').innerHTML = [...state.leaderboard].sort((a, b) => b.score - a.score).map((r, i) => `
+          <div class="rounded-xl bg-[#0e1526] border border-[#22304d] px-3 py-2 flex justify-between items-center text-xs">
+            <span class="truncate"><strong class="text-blue-400 mr-1.5">#${i + 1}</strong>${esc(r.name)}</span>
+            <span class="font-bold text-emerald-300 tabular-nums shrink-0">${r.score}/400</span>
+          </div>
+        `).join('');
+      }
+
+      // TOPIC OVERVIEW + MICRO-LESSON READER
+      let tm = { topicId: null, secIdx: 0, mode: 'overview' };
+      function openTopic(id) {
+        tm = { topicId: id, secIdx: 0, mode: 'overview' };
+        renderTopicModal();
+        document.getElementById('topicModal').classList.remove('hidden');
+      }
+
+      function renderTopicModal() {
+        const topic = TOPICS.find(t => t.id === tm.topicId);
+        if (!topic) return;
+        const p = getProg(topic.id);
+        document.getElementById('tmSubject').textContent = topic.subject;
+        document.getElementById('tmTitle').textContent = topic.title;
+        document.getElementById('tmModeToggleBtn').textContent = tm.mode === 'overview' ? 'Read Notes' : 'What is inside';
+
+        const ov = document.getElementById('tmOverview');
+        const rd = document.getElementById('tmReader');
+        const bar = document.getElementById('tmBottomBar');
+
+        if (tm.mode === 'overview') {
+          ov.classList.remove('hidden'); rd.classList.add('hidden'); bar.classList.add('hidden');
+          document.getElementById('tmStagesList').innerHTML = `
+            <button type="button" id="stage1Btn" class="w-full rounded-xl border p-3 flex items-center justify-between text-left ${p.s1 ? 'border-emerald-500/40 bg-emerald-500/10' : 'border-blue-500/50 bg-[#2563eb]/15'}">
+              <div><div class="text-xs font-bold text-white">Stage 1: 50 Diagnostic Questions</div><div class="text-[11px] text-slate-300">${p.s1 ? 'Completed' : 'Required first step'}</div></div>
+              <span class="rounded-lg px-2.5 py-1 text-[10px] font-bold ${p.s1 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-[#2563eb] text-white'}">${p.s1 ? 'DONE' : 'START'}</span>
+            </button>
+            <button type="button" id="stage2Btn" ${!p.s1 ? 'disabled' : ''} class="w-full rounded-xl border p-3 flex items-center justify-between text-left ${!p.s1 ? 'border-[#22304d] bg-[#0e1526] opacity-60 cursor-not-allowed' : p.s2 ? 'border-emerald-500/40 bg-emerald-500/10' : 'border-blue-500/50 bg-[#2563eb]/15'}">
+              <div><div class="text-xs font-bold text-white">Stage 2: Micro-Lesson Summary &amp; 5 Instant Checks</div><div class="text-[11px] text-slate-300">${!p.s1 ? 'Locked until Stage 1 done' : 'Ready to read'}</div></div>
+              <span>${!p.s1 ? '🔒' : p.s2 ? '✅' : '›'}</span>
+            </button>
+            <button type="button" id="stage3Btn" ${!p.s2 ? 'disabled' : ''} class="w-full rounded-xl border p-3 flex items-center justify-between text-left ${!p.s2 ? 'border-[#22304d] bg-[#0e1526] opacity-60 cursor-not-allowed' : p.s3 ? 'border-emerald-500/40 bg-emerald-500/10' : 'border-blue-500/50 bg-[#2563eb]/15'}">
+              <div><div class="text-xs font-bold text-white">Stage 3: 50 Mastery Questions</div><div class="text-[11px] text-slate-300">${!p.s2 ? 'Locked until Stage 2 done' : 'Unlocked!'}</div></div>
+              <span>${!p.s2 ? '🔒' : p.s3 ? '✅' : '›'}</span>
+            </button>
+          `;
+          document.getElementById('stage1Btn').onclick = () => openCbt(topic.id, 's1');
+          document.getElementById('stage2Btn').onclick = () => { if (!p.s1) return; tm.mode = 'read'; tm.secIdx = 0; renderTopicModal(); };
+          document.getElementById('stage3Btn').onclick = () => { if (!p.s2) return; openCbt(topic.id, 's3'); };
+
+          document.getElementById('tmInsideList').innerHTML = topic.sections.map((sec, i) => `
+            <button type="button" data-idx="${i}" ${!p.s1 ? 'disabled' : ''} class="inside-item py-3 px-2 rounded-lg flex items-center justify-between gap-3 text-left ${p.s1 ? 'hover:bg-[#1a243d]' : 'opacity-65 cursor-not-allowed'}">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="h-7 w-7 rounded-lg bg-[#2563eb]/20 border border-blue-500/40 text-blue-300 text-xs font-bold flex items-center justify-center shrink-0">${i + 1}</span>
+                <span class="text-sm font-semibold text-slate-100 truncate">${esc(sec.heading)}</span>
+              </div>
+              <span class="text-sm shrink-0 ${p.s1 ? 'text-slate-400' : 'text-amber-400'}">${p.s1 ? '›' : '🔒'}</span>
+            </button>
+          `).join('');
+          document.querySelectorAll('.inside-item').forEach(b => b.addEventListener('click', () => {
+            if (!p.s1) return;
+            tm.secIdx = Number(b.dataset.idx); tm.mode = 'read'; renderTopicModal();
+          }));
+          return;
+        }
+
+        ov.classList.add('hidden'); rd.classList.remove('hidden'); bar.classList.remove('hidden');
+        const sec = topic.sections[tm.secIdx];
+        document.getElementById('tmStepText').textContent = `${tm.secIdx + 1} of ${topic.sections.length}`;
+        document.getElementById('tmPrevBtn').disabled = tm.secIdx === 0;
+        document.getElementById('tmNextBtn').textContent = tm.secIdx === topic.sections.length - 1 ? 'Finish Stage 2 ›' : 'Next ›';
+
+        let h = `<h2 class="text-xl sm:text-2xl font-extrabold text-white">${esc(sec.heading)}</h2>`;
+        if (sec.prose?.length) h += `<div class="space-y-3 text-[15px] leading-relaxed text-slate-200">${sec.prose.map(x => `<p>${x}</p>`).join('')}</div>`;
+        if (sec.definition) h += `<div class="rounded-2xl border border-blue-500/35 bg-[#101e38] p-4 space-y-1.5"><span class="text-[10px] font-extrabold uppercase tracking-widest text-blue-400">${esc(sec.definition.label)}</span><p class="text-[15px] font-bold text-white">${esc(sec.definition.text)}</p>${sec.definition.sub ? `<p class="text-xs text-slate-300 leading-relaxed">${esc(sec.definition.sub)}</p>` : ''}</div>`;
+        if (sec.trapHeading) h += `<div class="card p-4 space-y-1.5"><h3 class="text-base font-extrabold text-white">${esc(sec.trapHeading)}</h3><p class="text-sm text-slate-300 leading-relaxed">${sec.trapProse || ''}</p></div>`;
+        if (sec.compare) h += `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"><div class="rounded-2xl border border-blue-500/30 bg-[#101d35] p-4"><div class="text-xs font-extrabold text-blue-400 mb-1">${esc(sec.compare.aTitle)}</div><p class="text-xs text-slate-200 leading-relaxed">${esc(sec.compare.aText)}</p></div><div class="rounded-2xl border border-emerald-500/30 bg-[#0d241c] p-4"><div class="text-xs font-extrabold text-emerald-400 mb-1">${esc(sec.compare.bTitle)}</div><p class="text-xs text-slate-200 leading-relaxed">${esc(sec.compare.bText)}</p></div></div>`;
+        if (sec.remember) h += `<div class="rounded-2xl border border-[#16a34a]/50 bg-[#0a261a] p-4"><span class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-400">REMEMBER</span><p class="text-xs sm:text-sm text-slate-100 mt-1 leading-relaxed">${esc(sec.remember)}</p></div>`;
+        if (sec.facts?.length) h += `<div class="space-y-2.5"><h3 class="text-base font-extrabold text-white">${esc(sec.factsHeading || 'Key Facts')}</h3><div class="grid grid-cols-2 gap-2.5">${sec.facts.map((f, i) => `<div class="rounded-2xl border p-3.5 space-y-1.5 ${i % 2 === 0 ? 'bg-[#101d35] border-blue-500/25' : 'bg-[#0d241c] border-emerald-500/25'}"><span class="h-6 w-6 rounded-md text-xs font-bold text-white flex items-center justify-center ${i % 2 === 0 ? 'bg-[#2563eb]' : 'bg-[#16a34a]'}">${f.num}</span><div class="text-xs font-bold text-white">${esc(f.title)}</div><p class="text-[11px] text-slate-300 leading-snug">${esc(f.text)}</p></div>`).join('')}</div></div>`;
+        if (sec.diagram) h += `<div class="card p-4 space-y-2.5"><span class="text-[10px] font-extrabold uppercase tracking-widest text-blue-400">DIAGRAM</span><h3 class="text-sm font-bold text-white">${esc(sec.diagram.title)}</h3>${sec.diagram.svg}<p class="text-xs text-slate-400 leading-relaxed">${esc(sec.diagram.caption)}</p></div>`;
+        if (sec.checks?.length) h += `<div class="card p-4 space-y-4"><h3 class="text-sm font-extrabold text-blue-400">How well do you understand this?</h3>${sec.checks.map((ck, qi) => `<div class="space-y-2 ${qi > 0 ? 'pt-3.5 border-t border-[#22304d]' : ''}" data-ck="${qi}"><span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">QUESTION ${qi + 1} OF ${sec.checks.length}</span><p class="text-sm font-bold text-white">${esc(ck.q)}</p><div class="flex flex-col gap-2">${ck.opts.map((o, oi) => `<button type="button" data-q="${qi}" data-o="${oi}" class="ck-opt rounded-xl border border-[#22304d] bg-[#0e1526] hover:border-blue-500 px-3.5 py-2.5 text-left text-xs text-slate-100 flex items-center gap-3 transition"><span class="font-extrabold text-blue-300 w-4">${['A','B','C','D'][oi]}</span><span>${esc(o)}</span></button>`).join('')}</div><div id="ckFb_${qi}" class="hidden rounded-xl p-3 text-xs leading-relaxed"></div></div>`).join('')}</div>`;
+        rd.innerHTML = h;
+
+        rd.querySelectorAll('.ck-opt').forEach(btn => btn.addEventListener('click', () => {
+          const qi = Number(btn.dataset.q), oi = Number(btn.dataset.o), ck = sec.checks[qi];
+          const box = btn.closest(`[data-ck="${qi}"]`), fb = document.getElementById(`ckFb_${qi}`);
+          box.querySelectorAll('.ck-opt').forEach(b => {
+            const idx = Number(b.dataset.o); b.disabled = true;
+            if (idx === ck.ans) b.className = 'ck-opt rounded-xl border border-emerald-500 bg-emerald-500/20 px-3.5 py-2.5 text-left text-xs text-emerald-100 flex items-center gap-3';
+            else if (idx === oi && oi !== ck.ans) b.className = 'ck-opt rounded-xl border border-red-500 bg-red-500/20 px-3.5 py-2.5 text-left text-xs text-red-100 flex items-center gap-3';
+          });
+          fb.classList.remove('hidden');
+          if (oi === ck.ans) {
+            fb.className = 'rounded-xl border border-emerald-500/40 bg-emerald-950/60 p-3 text-xs text-emerald-200 leading-relaxed';
+            fb.innerHTML = `<strong>Correct (${['A','B','C','D'][ck.ans]}):</strong> ${esc(ck.exp)}`;
+          } else {
+            fb.className = 'rounded-xl border border-red-500/40 bg-red-950/60 p-3 text-xs text-red-200 leading-relaxed';
+            fb.innerHTML = `<strong>Incorrect. Correct answer is ${['A','B','C','D'][ck.ans]} (${esc(ck.opts[ck.ans])}).</strong> ${esc(ck.exp)}`;
+            addMissed(topic.subject, topic.title, ck.q, ck.opts, ck.ans, ck.exp);
+            renderReview();
+            toast('Added missed question to "Did You Know" flip cards.', 'info');
+          }
+        }));
+      }
+
+      // CBT RUNNER
+      let cbt = null, cbtTimer = null;
+      function openCbt(topicId, stageKey) {
+        const topic = TOPICS.find(t => t.id === topicId);
+        const qs = stageKey === 's1' ? topic.diagnosticQs : topic.masteryQs;
+        cbt = { topicId, stageKey, subject: topic.subject, title: topic.title, qs, idx: 0, answers: {}, flags: {}, secLeft: 900, submitted: false };
+        document.getElementById('cbtStageLabel').textContent = stageKey === 's1' ? 'STAGE 1 • DIAGNOSTIC' : 'STAGE 3 • MASTERY';
+        document.getElementById('cbtTopicTitle').textContent = topic.title;
+        document.getElementById('cbtFooter').classList.remove('hidden');
+        document.getElementById('cbtModal').classList.remove('hidden');
+        if (cbtTimer) clearInterval(cbtTimer);
+        cbtTimer = setInterval(() => {
+          if (!cbt || cbt.submitted) return;
+          cbt.secLeft = Math.max(0, cbt.secLeft - 1);
+          const h = String(Math.floor(cbt.secLeft / 3600)).padStart(2, '0');
+          const m = String(Math.floor((cbt.secLeft % 3600) / 60)).padStart(2, '0');
+          const s = String(cbt.secLeft % 60).padStart(2, '0');
+          document.getElementById('cbtTimer').textContent = `${h}:${m}:${s}`;
+          if (cbt.secLeft === 0) submitCbt();
+        }, 1000);
+        document.getElementById('cbtTimer').textContent = '00:15:00';
+        renderCbt();
+      }
+      function renderCbt() {
+        document.getElementById('cbtPalette').innerHTML = cbt.qs.map((_, i) => {
+          let cls = 'bg-[#131b2e] border-[#22304d] text-slate-300';
+          if (cbt.flags[i]) cls = 'bg-amber-500/20 border-amber-400 text-amber-200';
+          else if (cbt.answers[i] !== undefined) cls = 'bg-emerald-600/25 border-emerald-500 text-emerald-200';
+          if (i === cbt.idx) cls += ' ring-2 ring-blue-400';
+          return `<button type="button" data-pi="${i}" class="cpal h-8 w-8 rounded-lg border text-xs font-bold ${cls}">${i + 1}</button>`;
+        }).join('');
+        document.querySelectorAll('.cpal').forEach(b => b.addEventListener('click', () => { cbt.idx = Number(b.dataset.pi); renderCbt(); }));
+        const q = cbt.qs[cbt.idx], ch = cbt.answers[cbt.idx];
+        document.getElementById('cbtBody').innerHTML = `
+          <div class="text-xs font-semibold text-slate-400">Question ${cbt.idx + 1} of ${cbt.qs.length}</div>
+          <p class="text-sm sm:text-base font-bold text-white">${esc(q.q)}</p>
+          <div class="flex flex-col gap-2">${q.opts.map((o, i) => `<button type="button" data-oi="${i}" class="copt rounded-xl border px-3.5 py-2.5 text-left text-xs sm:text-sm flex items-center gap-3 transition ${ch === i ? 'border-blue-500 bg-[#2563eb]/20 text-white' : 'border-[#22304d] bg-[#0e1526] text-slate-200 hover:border-blue-500/40'}"><span class="font-extrabold text-blue-300 w-4">${['A','B','C','D'][i]}</span><span>${esc(o)}</span></button>`).join('')}</div>
+        `;
+        document.querySelectorAll('.copt').forEach(b => b.addEventListener('click', () => { cbt.answers[cbt.idx] = Number(b.dataset.oi); renderCbt(); }));
+      }
+      function submitCbt() {
+        clearInterval(cbtTimer);
+        cbt.submitted = true;
+        let score = 0;
+        const details = cbt.qs.map((q, i) => {
+          const ok = cbt.answers[i] === q.ans;
+          if (ok) score++; else addMissed(cbt.subject, cbt.title, q.q, q.opts, q.ans, q.exp);
+          return `<div class="rounded-xl border p-3 text-xs ${ok ? 'border-emerald-500/35 bg-emerald-950/30 text-emerald-100' : 'border-red-500/35 bg-red-950/30 text-red-100'}"><div class="font-bold">${i + 1}. ${esc(q.q)}</div><div class="mt-1 text-slate-300">Correct: <strong>${['A','B','C','D'][q.ans]} (${esc(q.opts[q.ans])})</strong> — ${esc(q.exp)}</div></div>`;
+        }).join('');
+        const pct = Math.round((score / Math.max(1, cbt.qs.length)) * 100);
+        const p = getProg(cbt.topicId);
+        if (cbt.stageKey === 's1') { p.s1 = true; state.tokens += 1; toast('Stage 1 complete! Stage 2 unlocked.', 'success'); }
+        else { p.s3 = true; state.tokens += 1; toast('Stage 3 mastered!', 'success'); }
+        state.queue.push({ id: Date.now(), label: `${cbt.title} (${pct}%)` });
+        saveState(); renderShell(); renderHub(); renderReview();
+        document.getElementById('cbtFooter').classList.add('hidden');
+        document.getElementById('cbtPalette').innerHTML = '';
+        document.getElementById('cbtBody').innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#22304d]"><div><span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Stage Submitted</span><h4 class="text-lg font-extrabold text-white">Score: ${score}/${cbt.qs.length} (${pct}%)</h4></div><button type="button" id="cbtDoneBackBtn" class="rounded-xl bg-[#2563eb] hover:bg-blue-500 px-4 py-2 text-xs font-bold text-white">Back to Topic</button></div><div class="flex flex-col gap-2">${details}</div>`;
+        document.getElementById('cbtDoneBackBtn').onclick = () => { document.getElementById('cbtModal').classList.add('hidden'); renderTopicModal(); };
+      }
+
+      // EVENTS
+      document.querySelectorAll('.sample-key-btn').forEach(b => b.addEventListener('click', () => {
+        document.getElementById('gateInput').value = b.dataset.sample;
+      }));
+      document.getElementById('gateForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const key = document.getElementById('gateInput').value.trim();
+        const err = document.getElementById('gateError');
+        const found = VALID_KEYS[key];
+        if (!found) {
+          err.textContent = 'Invalid activation key. Click one of the 3 sample keys below.';
+          err.classList.remove('hidden');
+          return;
+        }
+        err.classList.add('hidden');
+        state.student = found;
+        draftElectives = [];
+        saveState();
+        renderShell();
+        if (Array.isArray(state.selectedSubjects) && state.selectedSubjects.length === 4) {
+          renderHub(); renderSprint(); renderReview();
+        }
+      });
+
+      document.getElementById('lockSubjectsBtn').addEventListener('click', () => {
+        if (draftElectives.length !== 3) return;
+        state.selectedSubjects = ['English Language', ...draftElectives];
+        state.activeSubject = 'English Language';
+        saveState();
+        renderShell();
+        renderHub();
+        renderSprint();
+        renderReview();
+        toast('4 UTME subjects locked! Sprint ready.', 'success');
+      });
+
+      document.querySelectorAll('.nav-tab').forEach(b => b.addEventListener('click', () => { state.activeTab = b.dataset.tab; saveState(); renderShell(); }));
+      document.getElementById('netToggleBtn').addEventListener('click', () => { state.online = !state.online; saveState(); renderShell(); renderReview(); });
+      document.getElementById('syncBtn').addEventListener('click', () => {
+        if (!state.online) return toast('Offline: progress stays queued locally.', 'warning');
+        const n = state.queue.length; state.queue = []; saveState(); renderShell(); toast(`Synced ${n} event(s).`, 'success');
+      });
+      document.getElementById('lockBtn').addEventListener('click', () => { state.student = null; saveState(); renderShell(); toast('Returned to Activation Gate.', 'info'); });
+      document.getElementById('clearMasteredBtn').addEventListener('click', () => { state.reviewCards = state.reviewCards.filter(c => !c.mastered); saveState(); renderReview(); });
+
+      document.getElementById('closeTopicBtn').addEventListener('click', () => document.getElementById('topicModal').classList.add('hidden'));
+      document.getElementById('tmModeToggleBtn').addEventListener('click', () => {
+        const p = getProg(tm.topicId);
+        if (tm.mode === 'overview' && !p.s1) return toast('Complete Stage 1 first (or tap Demo: Unlock Stages).', 'warning');
+        tm.mode = tm.mode === 'overview' ? 'read' : 'overview'; renderTopicModal();
+      });
+      document.getElementById('tmStepBtn').addEventListener('click', () => { tm.mode = 'overview'; renderTopicModal(); });
+      document.getElementById('tmPrevBtn').addEventListener('click', () => { tm.secIdx = Math.max(0, tm.secIdx - 1); renderTopicModal(); });
+      document.getElementById('tmNextBtn').addEventListener('click', () => {
+        const t = TOPICS.find(x => x.id === tm.topicId);
+        if (tm.secIdx < t.sections.length - 1) { tm.secIdx++; renderTopicModal(); }
+        else { getProg(t.id).s2 = true; state.tokens++; saveState(); tm.mode = 'overview'; renderTopicModal(); renderShell(); renderHub(); toast('Stage 2 done! Stage 3 unlocked.', 'success'); }
+      });
+      document.getElementById('demoUnlockBtn').addEventListener('click', () => {
+        const p = getProg(tm.topicId); p.s1 = true; p.s2 = true; saveState(); renderTopicModal(); renderHub(); toast('Demo: All 3 stages unlocked!', 'info');
+      });
+
+      document.getElementById('cbtPrevBtn').addEventListener('click', () => { if (cbt) { cbt.idx = Math.max(0, cbt.idx - 1); renderCbt(); } });
+      document.getElementById('cbtNextBtn').addEventListener('click', () => { if (cbt) { cbt.idx = Math.min(cbt.qs.length - 1, cbt.idx + 1); renderCbt(); } });
+      document.getElementById('cbtFlagBtn').addEventListener('click', () => { if (cbt) { cbt.flags[cbt.idx] = !cbt.flags[cbt.idx]; renderCbt(); } });
+      document.getElementById('cbtSubmitBtn').addEventListener('click', submitCbt);
+      document.getElementById('cbtExitBtn').addEventListener('click', () => { clearInterval(cbtTimer); cbt = null; document.getElementById('cbtModal').classList.add('hidden'); });
+
+      // INIT
+      renderShell();
+      if (state.student && Array.isArray(state.selectedSubjects) && state.selectedSubjects.length === 4) {
+        renderHub(); renderSprint(); renderReview();
+      }
+      setInterval(updateCountdown, 1000);
+    })();
+  </script>
+</body>
+</html>
+```
